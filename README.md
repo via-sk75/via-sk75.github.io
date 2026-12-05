@@ -1,3 +1,74 @@
+# VIA with Womier SK75 definitions
+
+**Open the app: <https://via-sk75.github.io/>**
+
+This is a fork of [the-via/app](https://github.com/the-via/app) (GPL-3.0) that
+ships definitions for the **Womier SK75**, wired and on the 2.4G dongle, so the
+keyboard works without loading a JSON in the Design tab. Everything else is
+upstream VIA, and every build pulls in the current upstream keyboard list.
+
+| Mode | USB ID | Definition |
+|---|---|---|
+| Wired (USB) | `320F:5055` | [`sk75/definitions/womier_sk75_usb.json`](sk75/definitions/womier_sk75_usb.json) |
+| 2.4G dongle | `320F:5088` | [`sk75/definitions/womier_sk75_2.4g.json`](sk75/definitions/womier_sk75_2.4g.json) |
+
+Bluetooth is not covered: browsers cannot open a BLE keyboard over WebHID.
+
+**Conflicts with upstream.** Upstream VIA assigns `320F:5088` to the GMMK
+Numpad, so this mirror shows any `320F:5088` device as the SK75 2.4G. The
+Wobkey Rainy75 also uses `320F:5055`, so it appears as an SK75 here.
+[`scripts/add-sk75-definitions.mjs`](scripts/add-sk75-definitions.mjs) logs every
+upstream definition it replaces during the build.
+
+### Changes from upstream
+
+* `sk75/definitions/`: the two VIA v3 definitions.
+* `scripts/add-sk75-definitions.mjs`, run by `build:kbs` and `dev`: copies them
+  into `via-keyboards` and removes upstream definitions with the same IDs.
+* `.github/workflows/pages.yml` deploys to GitHub Pages, and
+  `.github/workflows/cloudflare.yml` deploys to Cloudflare Pages (run by hand).
+  These replace upstream's Cloudflare workflow.
+* The page title reads "VIA (SK75 mirror)".
+
+### Build locally
+
+    bun install
+    bun run build
+    bun run preview
+
+WebHID needs Chrome, Edge or Opera, and a page served over HTTPS or from
+`localhost`.
+
+### Deploy
+
+**GitHub Pages:** the site is built from `main` of
+[via-sk75/via-sk75.github.io](https://github.com/via-sk75/via-sk75.github.io),
+with *Settings → Pages → Source* set to **GitHub Actions**. The workflow runs on
+every push to `main`, once a week (to pick up new upstream keyboards), and when
+run by hand. It also copies `index.html` to `404.html`, so links such as
+`https://via-sk75.github.io/settings` open the app.
+
+**Cloudflare Pages:** either run the *Deploy to Cloudflare Pages* workflow,
+which needs the secrets listed in it, or connect the repository in the
+Cloudflare dashboard with build command
+`bun install && bun run refresh-kbs && bun run build`, output directory `dist`,
+and environment variable `NODE_VERSION=22`.
+
+### Keeping up with upstream
+
+`upstream` is [the-via/app](https://github.com/the-via/app):
+
+    git remote add upstream https://github.com/the-via/app.git   # once
+    git fetch upstream
+    git merge upstream/main
+    git push
+
+The SK75 changes touch only `index.html`, `package.json` and the workflows, so
+conflicts are rare. New upstream keyboards need no merge: every build fetches
+the current keyboard list.
+
+---
+
 # [VIA Web Application](https://usevia.app) - Your keyboards best friend
 
 ![android-chrome-192x192](https://user-images.githubusercontent.com/1714072/222621960-ddfb8ee6-a486-4c66-8852-b204ba7c807b.png)

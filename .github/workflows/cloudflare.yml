@@ -1,0 +1,33 @@
+# Optional: deploy to Cloudflare Pages instead of (or as well as) GitHub Pages.
+# Needs repository secrets CLOUDFLARE_API_TOKEN (permission "Cloudflare Pages: Edit")
+# and CLOUDFLARE_ACCOUNT_ID, and variable CLOUDFLARE_PROJECT (the Pages project name).
+# Runs only by hand: Actions -> Deploy to Cloudflare Pages -> Run workflow.
+name: Deploy to Cloudflare Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - run: bun run refresh-kbs
+      # Served from the domain root; Cloudflare Pages treats a site without
+      # 404.html as a single-page app, so no fallback file is needed.
+      - run: bun run build
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PROJECT }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
