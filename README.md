@@ -29,6 +29,15 @@ upstream definition it replaces during the build.
   `.github/workflows/cloudflare.yml` deploys to Cloudflare Pages (run by hand).
   These replace upstream's Cloudflare workflow.
 * The page title reads "VIA (SK75 mirror)".
+* Cloudflare Web Analytics in `index.html` counts page views.
+
+### Privacy
+
+The site uses [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/)
+to count visits. It sets no cookies and does not track visitors across sites. It
+sees only the page address, referrer, browser, country and page load timing. Nothing
+about your keyboard, keymap or macros is sent. Everything else runs in your
+browser, and the app talks to the keyboard directly over WebHID.
 
 ### Build locally
 
